@@ -18,10 +18,8 @@ impl<'a> Menu<'a> {
         Self { title, items, game }
     }
 
-    pub fn on_click_item(mut self, item: &MenuItem) -> Self {
-        self.game.change_screen(item.state_for_change.clone());
-
-        self
+    pub fn on_click_item(&self, item: &MenuItem) {
+        self.game.change_screen(&item.state_for_change);
     }
 }
 
@@ -39,7 +37,7 @@ impl MenuItem {
     }
 }
 
-pub fn get_new_menu(gm: &mut game::Game) -> Menu {
+pub fn get_main_menu(gm: &mut game::Game) -> Menu {
     Menu {
         title: "Main Menu".to_string(),
         items: vec![

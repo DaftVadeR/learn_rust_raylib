@@ -3,7 +3,7 @@ pub struct Game {
 }
 
 impl Game {
-    pub fn change_screen(&mut self, screen: GameState) {
+    pub fn change_screen(&mut self, screen: &GameState) {
         self.current_screen = screen.clone();
     }
 }

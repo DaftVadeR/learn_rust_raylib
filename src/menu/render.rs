@@ -32,15 +32,18 @@ pub fn show_menu(d: &mut RaylibDrawHandle, menu: &menu::Menu) {
     let start_pos = title_y_pos + title_height + gap_after_title;
 
     for (i, item) in menu.items.iter().enumerate() {
-        show_button(d, item, start_pos, i);
+        show_button(d, &menu, item, start_pos, i);
     }
 }
 
-fn get_button_color(mpos: Vector2, button_bounds: &Rectangle) -> (Color, Color) {
-    let is_hovered = (mpos.x > button_bounds.x && mpos.y > button_bounds.y)
-        && (mpos.x < button_bounds.x + button_bounds.width)
-        && (mpos.y < button_bounds.y + button_bounds.height);
+fn is_hovered(mpos: Vector2, button_bounds: &Rectangle) -> bool {
+    mpos.x >= button_bounds.x
+        && mpos.x <= button_bounds.x + button_bounds.width
+        && mpos.y >= button_bounds.y
+        && mpos.y <= button_bounds.y + button_bounds.height
+}
 
+fn get_button_color(is_hovered: bool, mpos: Vector2, button_bounds: &Rectangle) -> (Color, Color) {
     let bg_color = if is_hovered {
         BUTTON_HOVER_BG_COLOR
     } else {
@@ -65,7 +68,13 @@ const BUTTON_TXT_HEIGHT: i32 = 20;
 
 const GAP_AFTER_BUTTON: i32 = 50;
 
-fn show_button(d: &mut RaylibDrawHandle, item: &menu::MenuItem, start_pos: i32, i: usize) {
+fn show_button(
+    d: &mut RaylibDrawHandle,
+    menu: &menu::Menu,
+    item: &menu::MenuItem,
+    start_pos: i32,
+    i: usize,
+) {
     let button_start_y = (start_pos + (i as i32 * (BUTTON_HEIGHT + GAP_AFTER_BUTTON))) as f32;
 
     let button_bounds = Rectangle::new(
@@ -75,7 +84,14 @@ fn show_button(d: &mut RaylibDrawHandle, item: &menu::MenuItem, start_pos: i32, 
         BUTTON_HEIGHT as f32,
     );
 
-    let btn_colors = get_button_color(d.get_mouse_position(), &button_bounds);
+    let is_hovered = is_hovered(d.get_mouse_position(), &button_bounds);
+    let is_clicked = d.is_mouse_button_pressed(MouseButton::MOUSE_BUTTON_LEFT);
+
+    if is_hovered && is_clicked {
+        menu.on_click_item(&item);
+    }
+
+    let btn_colors = get_button_color(is_hovered, d.get_mouse_position(), &button_bounds);
 
     d.draw_rectangle_rec(button_bounds, btn_colors.0);
 
