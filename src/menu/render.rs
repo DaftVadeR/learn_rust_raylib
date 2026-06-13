@@ -10,7 +10,7 @@ const BUTTON_TXT_COLOR: Color = Color::WHITE;
 const BUTTON_HOVER_BG_COLOR: Color = Color::WHITE;
 const BUTTON_HOVER_TXT_COLOR: Color = Color::BLACK;
 
-pub fn show_menu(d: &mut RaylibDrawHandle, menu: &menu::Menu) {
+pub fn show_menu(d: &mut RaylibDrawHandle, menu: &mut menu::Menu) {
     d.clear_background(Color::PALETURQUOISE);
 
     let title_y_pos: i32 = 50;
@@ -31,8 +31,14 @@ pub fn show_menu(d: &mut RaylibDrawHandle, menu: &menu::Menu) {
 
     let start_pos = title_y_pos + title_height + gap_after_title;
 
-    for (i, item) in menu.items.iter().enumerate() {
-        show_button(d, &menu, item, start_pos, i);
+    for i in 0..menu.items.len() {
+        let was_clicked = {
+            let item = &menu.items[i];
+            show_button(d, item, start_pos, i)
+        };
+        if was_clicked {
+            menu.on_click_item(i);
+        }
     }
 }
 
@@ -70,11 +76,10 @@ const GAP_AFTER_BUTTON: i32 = 50;
 
 fn show_button(
     d: &mut RaylibDrawHandle,
-    menu: &menu::Menu,
     item: &menu::MenuItem,
     start_pos: i32,
     i: usize,
-) {
+) -> bool {
     let button_start_y = (start_pos + (i as i32 * (BUTTON_HEIGHT + GAP_AFTER_BUTTON))) as f32;
 
     let button_bounds = Rectangle::new(
@@ -87,9 +92,7 @@ fn show_button(
     let is_hovered = is_hovered(d.get_mouse_position(), &button_bounds);
     let is_clicked = d.is_mouse_button_pressed(MouseButton::MOUSE_BUTTON_LEFT);
 
-    if is_hovered && is_clicked {
-        menu.on_click_item(&item);
-    }
+    let was_clicked = is_hovered && is_clicked;
 
     let btn_colors = get_button_color(is_hovered, d.get_mouse_position(), &button_bounds);
 
@@ -102,4 +105,6 @@ fn show_button(
         BUTTON_TXT_HEIGHT,
         btn_colors.1,
     );
+
+    was_clicked
 }

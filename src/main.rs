@@ -22,9 +22,9 @@ fn main() {
                 d.clear_background(Color::GREEN);
             }
             game::GameState::Menu => {
-                let main_menu = menu::get_main_menu(&mut game);
+                let mut main_menu = menu::get_main_menu(&mut game);
 
-                menu::render::show_menu(&mut d, &main_menu);
+                menu::render::show_menu(&mut d, &mut main_menu);
             }
             game::GameState::Options => {
                 d.clear_background(Color::YELLOW);

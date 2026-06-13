@@ -18,8 +18,9 @@ impl<'a> Menu<'a> {
         Self { title, items, game }
     }
 
-    pub fn on_click_item(&self, item: &MenuItem) {
-        self.game.change_screen(&item.state_for_change);
+    pub fn on_click_item(&mut self, index: usize) {
+        let state = &self.items[index].state_for_change;
+        self.game.change_screen(state);
     }
 }
 
