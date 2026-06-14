@@ -7,13 +7,6 @@ const BUTTON_TXT_COLOR: Color = Color::WHITE;
 const BUTTON_HOVER_BG_COLOR: Color = Color::WHITE;
 const BUTTON_HOVER_TXT_COLOR: Color = Color::BLACK;
 
-fn is_hovered(mpos: Vector2, button_bounds: &Rectangle) -> bool {
-    mpos.x >= button_bounds.x
-        && mpos.x <= button_bounds.x + button_bounds.width
-        && mpos.y >= button_bounds.y
-        && mpos.y <= button_bounds.y + button_bounds.height
-}
-
 const LEFT_MARGIN: i32 = 10;
 
 const BUTTON_HEIGHT: i32 = 100;
@@ -51,22 +44,11 @@ pub fn show_button(
     was_clicked
 }
 
-fn draw_button(
-    d: &mut RaylibDrawHandle,
-    item: &menu::MenuItem,
-    button_bounds: Rectangle,
-    bg_color: Color,
-    txt_color: Color,
-) {
-    d.draw_rectangle_rec(button_bounds, bg_color);
-
-    d.draw_text(
-        &item.label,
-        LEFT_MARGIN + BUTTON_PADDING,
-        (button_bounds.y + (BUTTON_PADDING as f32 + BUTTON_TXT_HEIGHT as f32 / 2.0)) as i32,
-        BUTTON_TXT_HEIGHT,
-        txt_color,
-    );
+fn is_hovered(mpos: Vector2, button_bounds: &Rectangle) -> bool {
+    mpos.x >= button_bounds.x
+        && mpos.x <= button_bounds.x + button_bounds.width
+        && mpos.y >= button_bounds.y
+        && mpos.y <= button_bounds.y + button_bounds.height
 }
 
 fn get_button_bg_color(is_hovered: bool) -> Color {
@@ -83,6 +65,24 @@ fn get_button_text_color(is_hovered: bool) -> Color {
     } else {
         BUTTON_TXT_COLOR
     }
+}
+
+fn draw_button(
+    d: &mut RaylibDrawHandle,
+    item: &menu::MenuItem,
+    button_bounds: Rectangle,
+    bg_color: Color,
+    txt_color: Color,
+) {
+    d.draw_rectangle_rec(button_bounds, bg_color);
+
+    d.draw_text(
+        &item.label,
+        LEFT_MARGIN + BUTTON_PADDING,
+        (button_bounds.y + (BUTTON_PADDING as f32 + BUTTON_TXT_HEIGHT as f32 / 2.0)) as i32,
+        BUTTON_TXT_HEIGHT,
+        txt_color,
+    );
 }
 
 #[cfg(test)]

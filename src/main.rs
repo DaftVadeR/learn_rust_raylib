@@ -2,9 +2,15 @@ use raylib::prelude::*;
 
 mod game;
 mod menu;
+mod play;
 
 fn main() {
-    let (mut rl, thread) = raylib::init().size(800, 450).title("Game").build();
+    let (mut rl, thread) = raylib::init()
+        .size(1280, 720)
+        .title("Game")
+        .vsync()
+        .borderless_windowed_mode()
+        .build();
 
     let mut game = game::Game {
         current_screen: game::GameState::Menu,
@@ -15,7 +21,7 @@ fn main() {
 
         match game.current_screen {
             game::GameState::Game => {
-                d.clear_background(Color::GREEN);
+                play::run_default_game(&mut d);
             }
             game::GameState::Menu => {
                 let mut main_menu = menu::get_main_menu();
