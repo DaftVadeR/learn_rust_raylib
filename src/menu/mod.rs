@@ -1,26 +1,22 @@
+pub mod buttons;
 pub mod render;
-
-use raylib::{
-    ffi::{CSSPalette, Rectangle},
-    prelude::*,
-};
 
 use crate::game;
 
-pub struct Menu<'a> {
+pub struct MainMenu {
     pub items: Vec<MenuItem>,
     pub title: String,
-    pub game: &'a mut game::Game,
 }
 
-impl<'a> Menu<'a> {
-    pub fn new(title: String, items: Vec<MenuItem>, game: &'a mut game::Game) -> Self {
-        Self { title, items, game }
+impl MainMenu {
+    pub fn new(title: String, items: Vec<MenuItem>) -> Self {
+        Self { title, items }
     }
 
-    pub fn on_click_item(&mut self, index: usize) {
+    pub fn on_click_item(&self, game: &mut game::Game, index: usize) {
         let state = &self.items[index].state_for_change;
-        self.game.change_screen(state);
+
+        game.change_screen(state);
     }
 }
 
@@ -38,14 +34,42 @@ impl MenuItem {
     }
 }
 
-pub fn get_main_menu(gm: &mut game::Game) -> Menu {
-    Menu {
-        title: "Main Menu".to_string(),
-        items: vec![
+pub fn get_main_menu() -> MainMenu {
+    MainMenu::new(
+        "Main Menu".to_string(),
+        vec![
             MenuItem::new("Start Game", game::GameState::Game),
             MenuItem::new("Options", game::GameState::Options),
             MenuItem::new("Exit", game::GameState::Exiting),
         ],
-        game: gm,
+    )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::game::{Game, GameState};
+
+    fn get_game_in_menu_state() -> Game {
+        Game {
+            current_screen: GameState::Menu,
+        }
+    }
+
+    #[test]
+    fn clicking_menu_item_switches_to_correct_state() {
+        let mut game = get_game_in_menu_state();
+
+        let menu = get_main_menu();
+
+        menu.on_click_item(&mut game, 0);
+
+        assert_eq!(game.current_screen, GameState::Game);
+
+        menu.on_click_item(&mut game, 1);
+        assert_eq!(game.current_screen, GameState::Options);
+
+        menu.on_click_item(&mut game, 2);
+        assert_eq!(game.current_screen, GameState::Exiting);
     }
 }
